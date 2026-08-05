@@ -1,0 +1,596 @@
+/* =========================================================================
+   GLOBAL STYLESHEET
+   -------------------------------------------------------------------------
+   Tailwind v4 is imported directly (no separate config file needed).
+   The @theme block below turns the wedding's design-brief palette & fonts
+   into real Tailwind tokens (bg-cream, text-ink, font-display, etc.) so the
+   whole app can stay consistent by using utility classes instead of raw
+   hex codes scattered through components.
+   ========================================================================= */
+
+@import "tailwindcss";
+
+@theme {
+  /* ---- Color palette (from design brief) -------------------------------- */
+  --color-cream: #F8F6F2;        /* page background */
+  --color-gold: #C8A96A;         /* primary gold */
+  --color-gold-light: #E7C98A;   /* light gold / highlights */
+  --color-ink: #2C2C2C;          /* primary text color */
+  --color-glass: rgba(255, 255, 255, 0.55); /* glass-white card base */
+  --color-night: #0B0A08;        /* deep black used only in the opening scene */
+
+  /* ---- Typography --------------------------------------------------------
+     Cinzel      -> English display / headings (formal, engraved feel)
+     Cormorant   -> English body copy (elegant serif, easy to read)
+     Amiri       -> Arabic text (classic Naskh-style Quranic/formal Arabic)
+  -------------------------------------------------------------------------- */
+  --font-display: "Cinzel", serif;
+  --font-body: "Cormorant Garamond", serif;
+  --font-arabic: "Amiri", serif;
+
+  /* ---- Easing tokens used across GSAP + CSS transitions ------------------ */
+  --ease-cinematic: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---- Base ---------------------------------------------------------------- */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background-color: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Respect users who prefer reduced motion: kill non-essential animation. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- Reusable "signature" utilities -------------------------------------
+   These encode the luxury/cinematic visual language referenced throughout
+   the brief: soft glass cards, golden glow, and the shimmering divider line.
+   --------------------------------------------------------------------------*/
+
+/* Frosted glass-white card used for the wedding-details card in Section 2 */
+.glass-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0.4));
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(200, 169, 106, 0.35);
+  box-shadow:
+    0 20px 60px -20px rgba(44, 44, 44, 0.25),
+    0 0 40px -10px rgba(200, 169, 106, 0.25);
+}
+
+/* Soft ambient golden glow, used behind focal elements (names, gate, card) */
+.golden-glow {
+  box-shadow: 0 0 120px 20px rgba(200, 169, 106, 0.25);
+}
+
+/* Thin shimmering gold divider line beneath section titles */
+.gold-divider {
+  position: relative;
+  width: 120px;
+  height: 1px;
+  margin: 0 auto;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-gold) 35%,
+    var(--color-gold-light) 50%,
+    var(--color-gold) 65%,
+    transparent
+  );
+  overflow: hidden;
+}
+
+.gold-divider::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.9),
+    transparent
+  );
+  animation: shimmer-sweep 3.2s ease-in-out infinite;
+}
+
+@keyframes shimmer-sweep {
+  0% {
+    left: -60%;
+  }
+  55%,
+  100% {
+    left: 130%;
+  }
+}
+
+/* Utility text-shadow for names displayed over dark / photographic areas */
+.text-glow {
+  text-shadow: 0 0 30px rgba(200, 169, 106, 0.45);
+}
+
+/* ---- Falling flowers & twinkling stars (PetalField) ----------------------
+   Pure-CSS ambient animation: petals drift down the screen with a gentle
+   side-to-side sway and slow spin, while tiny stars twinkle in place.
+   Used on the loading/gate scene and as the whole site's ambient layer.
+   --------------------------------------------------------------------------*/
+
+.petal-fall {
+  position: absolute;
+  top: -8%;
+  animation-name: petal-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.petal-sway {
+  display: block;
+  animation: petal-sway ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.petal-spin {
+  animation: petal-spin linear infinite;
+  will-change: transform;
+  filter: drop-shadow(0 0 6px rgba(231, 201, 138, 0.35));
+}
+
+.petal-star {
+  position: absolute;
+  border-radius: 9999px;
+  background: #f6e7c8;
+  box-shadow: 0 0 6px 1px rgba(246, 231, 200, 0.8);
+  animation-name: star-twinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@keyframes petal-fall {
+  0% {
+    transform: translateY(-10vh);
+  }
+  100% {
+    transform: translateY(115vh);
+  }
+}
+
+@keyframes petal-sway {
+  0% {
+    transform: translateX(-3.5vw);
+  }
+  100% {
+    transform: translateX(3.5vw);
+  }
+}
+
+@keyframes petal-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+/* ---- Luxury portrait frame (Section 3 – The Groom) -----------------------
+   A quiet, palace-inspired golden frame: layered metallic borders, minimal
+   corner ornaments, a slow travelling sheen, a soft halo behind the frame,
+   a faint glass layer over the photo, and tiny drifting gold particles.
+   --------------------------------------------------------------------------*/
+
+.lux-frame {
+  position: relative;
+  border-radius: 22px;
+  padding: 14px;
+  background: linear-gradient(
+    145deg,
+    #8a6d3b 0%,
+    #c8a96a 22%,
+    #f0e0b8 40%,
+    #c8a96a 58%,
+    #96793f 78%,
+    #c8a96a 100%
+  );
+  box-shadow:
+    0 30px 70px -25px rgba(44, 36, 20, 0.45),
+    0 12px 28px -12px rgba(44, 36, 20, 0.3),
+    inset 0 1px 0 rgba(255, 246, 220, 0.65),
+    inset 0 -1px 0 rgba(90, 70, 35, 0.45);
+}
+
+/* Inner hairline that gives the metal its engraved, 3D depth. */
+.lux-frame::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 244, 214, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(110, 86, 40, 0.35);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Slow golden sheen sweeping across the metal every few seconds. */
+.lux-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 250, 230, 0.55) 48%,
+    rgba(255, 255, 255, 0.75) 50%,
+    rgba(255, 250, 230, 0.55) 52%,
+    transparent 70%
+  );
+  background-size: 250% 250%;
+  background-position: 130% 0;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  z-index: 4;
+  animation: frame-sheen 7s ease-in-out infinite;
+}
+
+@keyframes frame-sheen {
+  0%,
+  55% {
+    background-position: 130% 0;
+  }
+  85%,
+  100% {
+    background-position: -60% 0;
+  }
+}
+
+/* Minimal classical corner ornaments — four corners only, nothing more. */
+.lux-corner {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0.9;
+  filter: drop-shadow(0 1px 1px rgba(90, 70, 35, 0.5));
+}
+
+.lux-corner::before,
+.lux-corner::after {
+  content: "";
+  position: absolute;
+  background: linear-gradient(180deg, #f4e6c0, #b28c4e);
+  border-radius: 3px;
+}
+
+.lux-corner::before {
+  width: 100%;
+  height: 3px;
+  top: 0;
+  left: 0;
+}
+
+.lux-corner::after {
+  width: 3px;
+  height: 100%;
+  top: 0;
+  left: 0;
+}
+
+.lux-corner-tl { top: -6px; left: -6px; }
+.lux-corner-tr { top: -6px; right: -6px; transform: scaleX(-1); }
+.lux-corner-bl { bottom: -6px; left: -6px; transform: scaleY(-1); }
+.lux-corner-br { bottom: -6px; right: -6px; transform: scale(-1); }
+
+/* Soft golden halo behind the frame. */
+.lux-halo {
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(231, 201, 138, 0.4) 0%,
+    rgba(200, 169, 106, 0.16) 45%,
+    transparent 70%
+  );
+  filter: blur(30px);
+  z-index: -1;
+  animation: halo-breathe 6s ease-in-out infinite;
+}
+
+@keyframes halo-breathe {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+/* Faint luxury glass layer over the photo. */
+.lux-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.05) 28%,
+    transparent 45%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Tiny gold particles drifting slowly around the frame. */
+.lux-particle {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #f6e7c8 0%, #c8a96a 70%);
+  box-shadow: 0 0 8px 2px rgba(231, 201, 138, 0.55);
+  animation: lux-drift ease-in-out infinite;
+  pointer-events: none;
+  z-index: 6;
+}
+
+@keyframes lux-drift {
+  0%,
+  100% {
+    transform: translate(0, 0);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translate(var(--dx, 10px), var(--dy, -14px));
+    opacity: 0.9;
+  }
+}
+
+/* ---- Section 4 – Venue & time (موعد ومكان الحفل) -------------------------
+   The most luxurious section: a warm, calm ambient background, and a
+   Glassmorphism card with a thin golden frame, a faint inner golden light,
+   elegant gold icons, and a whisper-soft hover glow.
+   --------------------------------------------------------------------------*/
+
+/* Warm, calm luxury background: soft radial golden light over the cream
+   page, with a very subtle vignette so the card floats in a pool of light. */
+.section4-lux {
+  background:
+    radial-gradient(
+      ellipse 90% 65% at 50% 38%,
+      rgba(231, 201, 138, 0.22) 0%,
+      rgba(200, 169, 106, 0.1) 42%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 70% 50% at 50% 100%,
+      rgba(200, 169, 106, 0.08) 0%,
+      transparent 65%
+    ),
+    var(--color-cream);
+}
+
+/* Extra soft ambient layer that breathes very slowly behind the card. */
+.section4-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(231, 201, 138, 0.16) 0%,
+    transparent 55%
+  );
+  filter: blur(40px);
+  animation: section4-breathe 9s ease-in-out infinite;
+}
+
+@keyframes section4-breathe {
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+/* The venue glass card: builds on .glass-card with a finer golden frame,
+   a deeper soft shadow, and a very subtle golden hover glow. */
+.venue-card {
+  border: 1px solid rgba(200, 169, 106, 0.45);
+  box-shadow:
+    0 30px 80px -30px rgba(44, 36, 20, 0.35),
+    0 0 50px -12px rgba(200, 169, 106, 0.3),
+    inset 0 1px 0 rgba(255, 250, 235, 0.6);
+  transition: box-shadow 1.2s var(--ease-cinematic);
+}
+
+/* Hairline inner gold frame for an engraved, jewelry-box feel. */
+.venue-card::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border-radius: 1.6rem;
+  border: 1px solid rgba(200, 169, 106, 0.28);
+  pointer-events: none;
+}
+
+/* Very subtle golden glow on hover — never loud. */
+.venue-card:hover {
+  box-shadow:
+    0 30px 80px -30px rgba(44, 36, 20, 0.35),
+    0 0 70px -8px rgba(200, 169, 106, 0.45),
+    0 0 24px -4px rgba(231, 201, 138, 0.35),
+    inset 0 1px 0 rgba(255, 250, 235, 0.6);
+}
+
+/* Faint golden light pooled at the top inside the card. */
+.venue-card-light {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 70%;
+  height: 120px;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    rgba(231, 201, 138, 0.28) 0%,
+    transparent 70%
+  );
+  filter: blur(18px);
+  pointer-events: none;
+}
+
+/* Elegant gold icon: a soft glowing circle with a hairline gold ring. */
+.venue-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 9999px;
+  font-size: 1.35rem;
+  line-height: 1;
+  background: linear-gradient(
+    160deg,
+    rgba(255, 252, 244, 0.9),
+    rgba(231, 201, 138, 0.28)
+  );
+  border: 1px solid rgba(200, 169, 106, 0.5);
+  box-shadow:
+    0 6px 18px -6px rgba(200, 169, 106, 0.45),
+    0 0 14px -2px rgba(231, 201, 138, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* ---- Section 5 – Congratulations (شاركنا أمنياتك) ------------------------
+   The warm, elegant finale: a calm golden background and a large
+   Glassmorphism WhatsApp button with a thin gold frame, a soft shadow,
+   and a whisper-soft golden glow + tiny scale on hover.
+   --------------------------------------------------------------------------*/
+
+/* Warm, calm luxury background — same visual language as Section 4. */
+.section5-lux {
+  background:
+    radial-gradient(
+      ellipse 90% 65% at 50% 38%,
+      rgba(231, 201, 138, 0.2) 0%,
+      rgba(200, 169, 106, 0.09) 42%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 70% 50% at 50% 100%,
+      rgba(200, 169, 106, 0.07) 0%,
+      transparent 65%
+    ),
+    var(--color-cream);
+}
+
+/* Extra soft ambient layer that breathes very slowly behind the content. */
+.section5-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(231, 201, 138, 0.14) 0%,
+    transparent 55%
+  );
+  filter: blur(40px);
+  animation: section5-breathe 9s ease-in-out infinite;
+}
+
+@keyframes section5-breathe {
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+/* The WhatsApp button: white Glassmorphism, thin gold frame, soft shadow,
+   and a very subtle golden glow + tiny scale on hover. */
+.whatsapp-btn {
+  cursor: pointer;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.72),
+    rgba(255, 255, 255, 0.45)
+  );
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(200, 169, 106, 0.5);
+  box-shadow:
+    0 16px 40px -16px rgba(44, 36, 20, 0.3),
+    0 0 30px -10px rgba(200, 169, 106, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  transition:
+    transform 0.9s var(--ease-cinematic),
+    box-shadow 0.9s var(--ease-cinematic);
+}
+
+.whatsapp-btn:hover {
+  transform: scale(1.03);
+  box-shadow:
+    0 20px 50px -16px rgba(44, 36, 20, 0.32),
+    0 0 50px -8px rgba(200, 169, 106, 0.45),
+    0 0 18px -2px rgba(231, 201, 138, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.whatsapp-btn:active {
+  transform: scale(1.0);
+}
+
+/* WhatsApp icon inside the button, tinted with the site's gold. */
+.whatsapp-icon {
+  width: 28px;
+  height: 28px;
+  color: var(--color-gold);
+  filter: drop-shadow(0 0 6px rgba(231, 201, 138, 0.45));
+  flex-shrink: 0;
+}
